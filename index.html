@@ -364,6 +364,63 @@
     align-items: flex-start;
   }
   .alert-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ────────────────────────────────────────
+     RWD — 平板 ≤ 768px
+  ──────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .forms-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ────────────────────────────────────────
+     RWD — 手機 ≤ 600px
+  ──────────────────────────────────────── */
+  @media (max-width: 600px) {
+    body { padding: 20px 16px 48px; }
+
+    h1   { font-size: 18px; }
+    .subtitle { font-size: 12px; margin-bottom: 28px; }
+    .section-title { font-size: 12px; margin: 36px 0 12px; }
+
+    /* 三層架構：badge 變橫條置頂 */
+    .layer { flex-direction: column; }
+    .layer-badge {
+      flex-direction: row;
+      justify-content: flex-start;
+      min-width: unset;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .layer-badge .abbr    { font-size: 18px; }
+    .layer-badge .role-tag { margin-top: 0; }
+    .layer-body { padding: 14px 16px; }
+    .layer-name { font-size: 14px; }
+
+    /* 比較表：三欄 → 單欄 */
+    .compare-grid { grid-template-columns: 1fr; }
+
+    /* 流程：fork 改垂直堆疊 */
+    .fork { flex-direction: column; gap: 8px; }
+    .fork-branch { width: 100%; }
+
+    /* 兩類 DMAT：雙欄 → 單欄 */
+    .dmat-types { grid-template-columns: 1fr; }
+
+    /* 時序條：橫排 → 直排 */
+    .timeline { flex-direction: column; gap: 6px; }
+
+    /* 表單：四欄 → 單欄 */
+    .forms-grid { grid-template-columns: 1fr; }
+
+    /* 文件索引：標籤換行 */
+    .doc-item { flex-wrap: wrap; }
+    .doc-tag  { margin-left: 0; margin-top: 8px; }
+
+    /* alert */
+    .alert { font-size: 12px; padding: 10px 14px; }
+  }
 </style>
 </head>
 <body>
