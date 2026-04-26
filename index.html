@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南區 REMOC × NDMAT 系統架構</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    padding: 32px 24px 64px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 40px;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #888;
+    margin: 48px 0 16px;
+  }
+
+  /* ────────────────────────────────────────
+     SECTION 1 — 三層架構
+  ──────────────────────────────────────── */
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .layer {
+    display: flex;
+    align-items: stretch;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    margin-bottom: 4px;
+  }
+
+  .layer-badge {
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 12px;
+    color: #fff;
+    font-weight: 700;
+  }
+  .layer-badge .abbr { font-size: 22px; letter-spacing: .04em; }
+  .layer-badge .role-tag {
+    font-size: 11px;
+    opacity: .85;
+    margin-top: 4px;
+    background: rgba(255,255,255,.2);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .layer-body {
+    flex: 1;
+    background: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .layer-name { font-size: 15px; font-weight: 700; }
+  .layer-sub  { font-size: 12px; color: #666; }
+
+  .layer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  /* colours */
+  .remoc-bg  { background: #1565C0; }
+  .ndmat-bg  { background: #B71C1C; }
+  .dmat-bg   { background: #1B5E20; }
+
+  .remoc-tag  { background: #E3F2FD; color: #1565C0; }
+  .ndmat-tag  { background: #FFEBEE; color: #B71C1C; }
+  .dmat-tag   { background: #E8F5E9; color: #1B5E20; }
+  .gray-tag   { background: #F0F2F5; color: #555; }
+
+  /* connector arrow */
+  .arrow {
+    text-align: center;
+    font-size: 20px;
+    color: #aaa;
+    line-height: 1;
+    margin: 2px 0;
+  }
+
+  /* ────────────────────────────────────────
+     SECTION 2 — 比較表
+  ──────────────────────────────────────── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .compare-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  .compare-card-header {
+    padding: 16px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .compare-card-header small {
+    display: block;
+    font-size: 11px;
+    opacity: .85;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .compare-rows { padding: 4px 0 12px; }
+  .compare-row {
+    display: flex;
+    padding: 8px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 12px;
+  }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-row .label { color: #999; min-width: 70px; }
+  .compare-row .val   { color: #1a1a2e; font-weight: 600; }
+
+  /* ────────────────────────────────────────
+     SECTION 3 — 啟動流程
+  ──────────────────────────────────────── */
+  .flow-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .flow-box {
+    width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    position: relative;
+  }
+  .flow-box.trigger { background: #FFF8E1; border: 2px solid #FFB300; }
+  .flow-box.remoc   { background: #E3F2FD; border: 2px solid #1565C0; color: #1565C0; }
+  .flow-box.decision{
+    background: #F3E5F5;
+    border: 2px solid #7B1FA2;
+    color: #7B1FA2;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    padding: 28px 40px;
+    font-size: 12px;
+  }
+  .flow-box.action  { background: #E8F5E9; border: 2px solid #1B5E20; color: #1B5E20; }
+  .flow-box.ndmat   { background: #FFEBEE; border: 2px solid #B71C1C; color: #B71C1C; }
+
+  .flow-arrow {
+    font-size: 18px;
+    color: #aaa;
+    margin: 4px 0;
+  }
+
+  .fork {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    margin: 4px 0;
+  }
+  .fork-branch {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .fork-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 4px;
+  }
+  .fork-yes { background: #E8F5E9; color: #1B5E20; }
+  .fork-no  { background: #FFEBEE; color: #B71C1C; }
+
+  .flow-box.continue { background: #E3F2FD; color: #1565C0; font-size: 12px; padding: 10px 16px; border: 1.5px solid #90CAF9; }
+
+  /* ────────────────────────────────────────
+     SECTION 4 — 兩類 DMAT
+  ──────────────────────────────────────── */
+  .dmat-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .dmat-type-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  .dmat-type-header {
+    padding: 16px 20px;
+    color: #fff;
+  }
+  .dmat-type-header h3 { font-size: 16px; }
+  .dmat-type-header p  { font-size: 11px; opacity: .85; margin-top: 3px; }
+  .type1-header { background: #1976D2; }
+  .type2-header { background: #B71C1C; }
+
+  .dmat-type-body { padding: 16px 20px; }
+  .dmat-row {
+    display: flex;
+    padding: 6px 0;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .dmat-row:last-child { border-bottom: none; }
+  .dmat-row .dl { color: #999; min-width: 68px; flex-shrink: 0; }
+  .dmat-row .dv { color: #1a1a2e; font-weight: 600; }
+
+  .timeline {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tl-step {
+    flex: 1;
+    background: #f7f8fa;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11px;
+  }
+  .tl-step .tl-label {
+    font-weight: 700;
+    font-size: 10px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  /* ────────────────────────────────────────
+     SECTION 5 — 表單系統
+  ──────────────────────────────────────── */
+  .forms-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .form-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    border-top: 4px solid;
+  }
+  .form-card.fc1 { border-color: #1565C0; }
+  .form-card.fc2 { border-color: #F57C00; }
+  .form-card.fc3 { border-color: #1B5E20; }
+  .form-card.fc4 { border-color: #7B1FA2; }
+  .form-card h4  { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .form-card p   { font-size: 11px; color: #666; line-height: 1.5; }
+
+  /* ────────────────────────────────────────
+     SECTION 6 — 文件索引
+  ──────────────────────────────────────── */
+  .doc-list {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .doc-item {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.06);
+  }
+  .doc-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .doc-info h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .doc-info p  { font-size: 12px; color: #666; }
+  .doc-tag {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    align-self: center;
+  }
+  .dt-sop   { background: #E3F2FD; color: #1565C0; }
+  .dt-def   { background: #F3E5F5; color: #7B1FA2; }
+  .dt-drill { background: #FFF8E1; color: #F57C00; }
+  .dt-form  { background: #E8F5E9; color: #1B5E20; }
+
+  /* alert box */
+  .alert {
+    max-width: 860px;
+    margin: 24px auto 0;
+    background: #FFF8E1;
+    border: 1.5px solid #FFB300;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 12px;
+    color: #555;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 18px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<h1>南區 REMOC × NDMAT 系統架構</h1>
+<p class="subtitle">資料整理：2026-04-26 ｜ 來源：南區REMOC_NDMAT 資料夾（5份文件）</p>
+
+
+<!-- ① 三層架構 -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">① 台灣災難醫療三層架構</p>
+<div class="layers">
+
+  <div class="layer">
+    <div class="layer-badge remoc-bg">
+      <span class="abbr">REMOC</span>
+      <span class="role-tag">調度大腦</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-name">區域緊急醫療應變中心</div>
+      <div class="layer-sub">Regional Emergency Medical Operations Center</div>
+      <div class="layer-meta">
+        <span class="tag remoc-tag">全台 6 個</span>
+        <span class="tag gray-tag">南區 = 雲林、嘉義、台南</span>
+        <span class="tag gray-tag">承辦：成大醫院</span>
+        <span class="tag gray-tag">24小時監控，不出現場</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="layer">
+    <div class="layer-badge ndmat-bg">
+      <span class="abbr">NDMAT</span>
+      <span class="role-tag">精銳特種部隊</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-name">國家級災難醫療救護隊（國災隊）</div>
+      <div class="layer-sub">National Disaster Medical Assistance Team</div>
+      <div class="layer-meta">
+        <span class="tag ndmat-tag">南北各 1 支，共 2 支</span>
+        <span class="tag gray-tag">衛福部直接管轄</span>
+        <span class="tag gray-tag">跨區重大災難派遣</span>
+        <span class="tag gray-tag">72 小時以上自給自足</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="layer">
+    <div class="layer-badge dmat-bg">
+      <span class="abbr">DMAT</span>
+      <span class="role-tag">前線士兵</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-name">災難醫療救護隊（泛稱）</div>
+      <div class="layer-sub">Disaster Medical Assistance Team｜含 RDMAT（區域級）＋ 醫院/民間小型隊伍</div>
+      <div class="layer-meta">
+        <span class="tag dmat-tag">50 支以上</span>
+        <span class="tag gray-tag">重度急救責任醫院 53 家</span>
+        <span class="tag gray-tag">由縣市衛生局 / REMOC 調度</span>
+        <span class="tag gray-tag">現場設站、檢傷分類</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ② 角色比較 -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">② 角色快速比較</p>
+<div class="compare-grid">
+
+  <div class="compare-card">
+    <div class="compare-card-header remoc-bg">REMOC
+      <small>調度員 — 不出現場</small>
+    </div>
+    <div class="compare-rows">
+      <div class="compare-row"><span class="label">數量</span><span class="val">6 個（6 大區）</span></div>
+      <div class="compare-row"><span class="label">啟動</span><span class="val">常設運作</span></div>
+      <div class="compare-row"><span class="label">出現場</span><span class="val">❌ 只協調</span></div>
+      <div class="compare-row"><span class="label">自給</span><span class="val">—</span></div>
+      <div class="compare-row"><span class="label">隸屬</span><span class="val">衛福部→區域特優醫院</span></div>
+    </div>
+  </div>
+
+  <div class="compare-card">
+    <div class="compare-card-header ndmat-bg">NDMAT
+      <small>特種部隊 — 跨區支援</small>
+    </div>
+    <div class="compare-rows">
+      <div class="compare-row"><span class="label">數量</span><span class="val">2 支（南北各 1）</span></div>
+      <div class="compare-row"><span class="label">啟動</span><span class="val">衛福部下令</span></div>
+      <div class="compare-row"><span class="label">出現場</span><span class="val">✅ 長期駐守</span></div>
+      <div class="compare-row"><span class="label">自給</span><span class="val">72 hr ～ 14 天</span></div>
+      <div class="compare-row"><span class="label">隸屬</span><span class="val">衛福部（中央）</span></div>
+    </div>
+  </div>
+
+  <div class="compare-card">
+    <div class="compare-card-header dmat-bg">DMAT
+      <small>前線部隊 — 現場執行</small>
+    </div>
+    <div class="compare-rows">
+      <div class="compare-row"><span class="label">數量</span><span class="val">50 支以上</span></div>
+      <div class="compare-row"><span class="label">啟動</span><span class="val">縣市衛生局 / REMOC</span></div>
+      <div class="compare-row"><span class="label">出現場</span><span class="val">✅ 現場設站</span></div>
+      <div class="compare-row"><span class="label">自給</span><span class="val">6～8 小時（第一類）</span></div>
+      <div class="compare-row"><span class="label">隸屬</span><span class="val">縣市衛生局 / 各醫院</span></div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ③ 啟動流程 -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">③ 啟動決策流程</p>
+<div class="flow-wrap">
+
+  <div class="flow-box trigger">⚠️ 災害 ／ 大量傷患事件發生</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-box remoc">消防 ／ 衛生局 ／ 醫院 通報 REMOC</div>
+  <div class="flow-arrow">↓</div>
+  <div class="flow-box remoc">REMOC 查證規模 ＋ 掌握區域醫療量能</div>
+  <div class="flow-arrow">↓</div>
+
+  <!-- Decision 1 -->
+  <div style="width:100%;background:#fff;border:2px solid #7B1FA2;border-radius:10px;padding:12px 20px;text-align:center;font-size:12px;font-weight:700;color:#7B1FA2;box-shadow:0 2px 8px rgba(0,0,0,.07);">
+    地方 EMS ＋ 急救責任醫院 能應付？
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="fork">
+    <div class="fork-branch">
+      <span class="fork-label fork-yes">✅ 足夠</span>
+      <div class="flow-box continue">REMOC 持續監控與分流</div>
+    </div>
+    <div class="fork-branch">
+      <span class="fork-label fork-no">❌ 不足</span>
+      <div class="flow-box action">啟動區域支援 RDMAT</div>
+      <div class="flow-arrow">↓</div>
+      <!-- Decision 2 -->
+      <div style="width:100%;background:#fff;border:2px solid #7B1FA2;border-radius:10px;padding:12px 12px;text-align:center;font-size:11px;font-weight:700;color:#7B1FA2;box-shadow:0 2px 8px rgba(0,0,0,.07);">
+        仍超出量能？或屬重大災害？
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-box remoc" style="font-size:12px;">REMOC 回報衛福部<br>建議中央支援</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-box ndmat">衛福部評估 → 下達 NDMAT 出動指示</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="alert">
+  <span class="alert-icon">⚠️</span>
+  <span><strong>設計缺口（斷網情境）：</strong>QOCA xlsx 特別標注「斷網」為問題點，但現有流程中缺乏對應應變機制，為系統脆弱點，值得後續深入研究。</span>
+</div>
+
+
+<!-- ④ 兩類 DMAT -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">④ DMAT 兩大運作類型</p>
+<div class="dmat-types">
+
+  <div class="dmat-type-card">
+    <div class="dmat-type-header type1-header">
+      <h3>第一類：地區型</h3>
+      <p>單一縣市 ｜ 短時間應變</p>
+    </div>
+    <div class="dmat-type-body">
+      <div class="dmat-row"><span class="dl">典型情境</span><span class="dv">普悠瑪事故、八仙塵爆</span></div>
+      <div class="dmat-row"><span class="dl">啟動者</span><span class="dv">地方衛生主管機關</span></div>
+      <div class="dmat-row"><span class="dl">組成</span><span class="dv">當地急救責任醫院</span></div>
+      <div class="dmat-row"><span class="dl">運作時間</span><span class="dv">6 ～ 8 小時</span></div>
+      <div class="dmat-row"><span class="dl">後送目標</span><span class="dv">當地社區醫院</span></div>
+      <div class="dmat-row"><span class="dl">核心任務</span><span class="dv">檢傷分類 ／ 緊急處置 ／ 後送決策</span></div>
+      <div style="margin-top:12px;font-size:11px;font-weight:700;color:#888;margin-bottom:6px;">應變時序</div>
+      <div class="timeline">
+        <div class="tl-step">
+          <div class="tl-label">初期 0~2hr</div>
+          攜物資報到 → 接受任務分派 → 佈置醫療站
+        </div>
+        <div class="tl-step">
+          <div class="tl-label">中期 2~6hr</div>
+          後送資訊蒐集、物資管理、安全管制
+        </div>
+        <div class="tl-step">
+          <div class="tl-label">復原期</div>
+          整理紀錄、繳交資料、人員歸建
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dmat-type-card">
+    <div class="dmat-type-header type2-header">
+      <h3>第二類：跨縣市型</h3>
+      <p>重大災難 ｜ 長期駐守</p>
+    </div>
+    <div class="dmat-type-body">
+      <div class="dmat-row"><span class="dl">典型情境</span><span class="dv">921 震災、大規模複合型災難</span></div>
+      <div class="dmat-row"><span class="dl">啟動者</span><span class="dv">防災二級以上衛生機關 ＋ 中央同意</span></div>
+      <div class="dmat-row"><span class="dl">組成</span><span class="dv">外縣市急救責任醫院 ／ 各類 DMAT</span></div>
+      <div class="dmat-row"><span class="dl">運作時間</span><span class="dv">3 ～ 14 天（需自給自足）</span></div>
+      <div class="dmat-row"><span class="dl">核心任務</span><span class="dv">補充或暫替受損醫療資源</span></div>
+      <div class="dmat-row"><span class="dl">物資策略</span><span class="dv">72hr 後：創傷案↓ 急症案↑ 備藥需動態調整</span></div>
+      <div style="margin-top:12px;font-size:11px;font-weight:700;color:#888;margin-bottom:6px;">應變時序</div>
+      <div class="timeline">
+        <div class="tl-step">
+          <div class="tl-label">初期</div>
+          最短時間動員 → 攜物資前往指定報到點
+        </div>
+        <div class="tl-step">
+          <div class="tl-label">中期</div>
+          受地方衛生機關指揮、定期繳交表單
+        </div>
+        <div class="tl-step">
+          <div class="tl-label">復原期</div>
+          研判需求降低後逐步歸建
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ⑤ 表單系統 -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">⑤ 現場表單系統</p>
+<div class="forms-grid">
+  <div class="form-card fc1">
+    <h4>每日通報表</h4>
+    <p>彙整運作概況、病患統計，定時回報衛生局做為決策參考。</p>
+  </div>
+  <div class="form-card fc2">
+    <h4>醫療紀錄單</h4>
+    <p>個別病患處置記錄，必填灰底欄位，一式兩份隨病患後送。</p>
+  </div>
+  <div class="form-card fc3">
+    <h4>病患資料登錄表</h4>
+    <p>全體病患清冊，含後送醫院、動向，每日回傳衛生局。</p>
+  </div>
+  <div class="form-card fc4">
+    <h4>通訊錄（內 ／ 外）</h4>
+    <p>外部：後送醫院、指揮系統。內部：醫療站人員緊急聯絡。</p>
+  </div>
+</div>
+
+<div style="max-width:860px;margin:12px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+  <div class="form-card" style="border-top:4px solid #546E7A">
+    <h4>人員分派表</h4>
+    <p>記錄現場各崗位人力配置，視需要填寫。</p>
+  </div>
+  <div class="form-card" style="border-top:4px solid #546E7A">
+    <h4>物資管理紀錄表</h4>
+    <p>藥品耗材使用與庫存追蹤，確保補給無缺口。</p>
+  </div>
+</div>
+
+<div class="alert" style="margin-top:12px;">
+  <span class="alert-icon">📋</span>
+  <span><strong>消防機關救護紀錄表</strong>（EMS 專用）：派遣時間序列、CPR/AED 等處置項目、病患資料，共有兩版本（一般版 ＋ 附表二版），可供比較表單版本演進。</span>
+</div>
+
+
+<!-- ⑥ 文件索引 -->
+<p class="section-title" style="max-width:860px;margin-left:auto;margin-right:auto">⑥ 五份原始文件對照</p>
+<div class="doc-list">
+  <div class="doc-item">
+    <div class="doc-icon">📘</div>
+    <div class="doc-info">
+      <h4>災難醫療救護隊運作參考指引_final版.pdf</h4>
+      <p>51頁制度規範，第一、二類 DMAT 完整 SOP ＋ 藥品清單 ＋ 表單範本。設計出隊流程、表單時的核心參考。</p>
+    </div>
+    <span class="doc-tag dt-sop">SOP 指引</span>
+  </div>
+  <div class="doc-item">
+    <div class="doc-icon">📊</div>
+    <div class="doc-info">
+      <h4>QOCA RAM REMOC_國災隊需求情境確認.xlsx</h4>
+      <p>REMOC / NDMAT / DMAT 名詞定義（工作表2）＋ 啟動決策流程圖（工作表1），適合作為簡報說明基礎。</p>
+    </div>
+    <span class="doc-tag dt-def">概念釐清</span>
+  </div>
+  <div class="doc-item">
+    <div class="doc-icon">📋</div>
+    <div class="doc-info">
+      <h4>113年國家防災日大規模震災救災動員演練計畫.pdf</h4>
+      <p>嘉義 M7.3 地震情境，1,300 人動員，9月18-20日演練。了解實際演練規模與指揮協調流程。</p>
+    </div>
+    <span class="doc-tag dt-drill">演練計畫</span>
+  </div>
+  <div class="doc-item">
+    <div class="doc-icon">📄</div>
+    <div class="doc-info">
+      <h4>消防機關救護紀錄表.pdf ＋ A040040131038100…pdf</h4>
+      <p>EMS 到院前救護記錄表單，兩份為不同版本（一般版 ／ 附表二版），可供表單設計參考與版本比較。</p>
+    </div>
+    <span class="doc-tag dt-form">表單</span>
+  </div>
+</div>
+
+</body>
+</html>
